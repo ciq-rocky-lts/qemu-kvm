@@ -1,0 +1,3 @@
+8dea2dc6614e89e1eabe5115b60e817b8dd4537aaf89d6c6b0d0af89af32c00c SOURCES/kvm-qemu-iotests-Filter-out-qemu-io-prompt.patch
+39364ccbe82434c4eb8c25813896a1dce2db1977080d06ce13f96aa24ee2a601 SOURCES/qemu-1.5.3.tar.bz2
+102083221fa203e10b9b759db58add04a23a8122dd3e06da2489745414080348 SOURCES/sample_images.tar

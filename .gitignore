@@ -1,0 +1,3 @@
+SOURCES/kvm-qemu-iotests-Filter-out-qemu-io-prompt.patch
+SOURCES/qemu-1.5.3.tar.bz2
+SOURCES/sample_images.tar
