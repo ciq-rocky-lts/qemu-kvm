@@ -149,7 +149,7 @@ Obsoletes: %{name}-block-ssh <= %{epoch}:%{version}                    \
 Summary: QEMU is a machine emulator and virtualizer
 Name: qemu-kvm
 Version: 9.1.0
-Release: 15%{?rcrel}%{?dist}%{?cc_suffix}.4
+Release: 15%{?rcrel}.1%{?dist}%{?cc_suffix}.4
 # Epoch because we pushed a qemu-1.0 package. AIUI this can't ever be dropped
 # Epoch 15 used for RHEL 8
 # Epoch 17 used for RHEL 9 (due to release versioning offset in RHEL 8.5)
@@ -475,6 +475,16 @@ Patch151: kvm-file-posix-probe-discard-alignment-on-Linux-block-de.patch
 Patch152: kvm-block-io-skip-head-tail-requests-on-EINVAL.patch
 # For RHEL-87734 - QEMU sends unaligned discards on 4K devices [rhel-9.6.z]
 Patch153: kvm-file-posix-Fix-crash-on-discard_granularity-0.patch
+# CVE-2024-8612 — upstream backport
+Patch154: qemu-kvm-9.1.0-CVE-2024-8612.patch
+# CVE-2023-5088 — upstream backport
+Patch155: qemu-9.1.0-CVE-2023-5088.patch
+# CVE-2025-11234 — upstream backport
+Patch156: qemu-kvm-9.1.0-CVE-2025-11234.patch
+# CVE-2026-48914 — upstream backport
+Patch157: qemu-kvm-9.1.0-CVE-2026-48914.patch
+# https://github.com/patchew-project/qemu/commit/9a3bcfc1788748a68f107d648f0b88b99bd5f497.patch
+Patch158: qemu-kvm-9.1.0-CVE-2026-12080.patch
 
 %if %{have_clang}
 BuildRequires: clang
@@ -1541,6 +1551,13 @@ useradd -r -u 107 -g qemu -G kvm -d / -s /sbin/nologin \
 %endif
 
 %changelog
+* Mon Aug 10 2026 Jason Rodriguez <jrodriguez@ciq.com> - 9.1.0-15.1.4
+- Fix CVE-2024-8612
+- Fix CVE-2023-5088
+- Fix CVE-2025-11234
+- Fix CVE-2026-48914
+- Fix CVE-2026-12080
+
 * Mon May 05 2025 Jon Maloy <jmaloy@redhat.com> - 9.1.0-15.el9_6.4
 - kvm-file-posix-probe-discard-alignment-on-Linux-block-de.patch [RHEL-87734]
 - kvm-block-io-skip-head-tail-requests-on-EINVAL.patch [RHEL-87734]
