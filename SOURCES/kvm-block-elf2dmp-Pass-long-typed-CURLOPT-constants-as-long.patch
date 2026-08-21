@@ -1,0 +1,74 @@
+From ce065892ca536122191b9472e49cc6384f0a75cf Mon Sep 17 00:00:00 2001
+From: Jason Rodriguez <jrodriguez@ciq.com>
+Date: Fri, 21 Aug 2026 16:29:00 +0000
+Subject: [PATCH] block, elf2dmp: pass long-typed CURLOPT constants as long
+
+curl_easy_setopt()'s typecheck-gcc.h flags any non-long argument to a
+long-typed CURLOPT_* option via __attribute__((warning(...))). Passing
+a bare int literal for CURLOPT_AUTOREFERER, CURLOPT_FOLLOWLOCATION,
+CURLOPT_NOSIGNAL, CURLOPT_FAILONERROR, CURLOPT_NOBODY (block/curl.c)
+and CURLOPT_FOLLOWLOCATION, CURLOPT_NOPROGRESS (contrib/elf2dmp/download.c)
+trips this under -Werror=attribute-warning once libcurl-devel's
+typecheck header is strict enough to catch it (seen on lts96-aarch64
+once that buildroot resolved libcurl-devel to 8.20.0):
+
+  error: call to 'Wcurl_easy_setopt_err_long' declared with 'warning'
+  attribute: curl_easy_setopt expects a long argument
+  [-Werror,-Wattribute-warning]
+
+Suffix these literals with L/0L so they match the CURLOPT_LONG contract
+regardless of which libcurl-devel build is in the buildroot.
+
+Signed-off-by: Jason Rodriguez <jrodriguez@ciq.com>
+---
+ block/curl.c               | 10 +++++-----
+ contrib/elf2dmp/download.c |  4 ++--
+ 2 files changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/block/curl.c b/block/curl.c
+index 0fdb6d3..ae2a30c 100644
+--- a/block/curl.c
++++ b/block/curl.c
+@@ -475,11 +475,11 @@ static int curl_init_state(BDRVCURLState *s, CURLState *state)
+                              (void *)curl_read_cb) ||
+             curl_easy_setopt(state->curl, CURLOPT_WRITEDATA, (void *)state) ||
+             curl_easy_setopt(state->curl, CURLOPT_PRIVATE, (void *)state) ||
+-            curl_easy_setopt(state->curl, CURLOPT_AUTOREFERER, 1) ||
+-            curl_easy_setopt(state->curl, CURLOPT_FOLLOWLOCATION, 1) ||
+-            curl_easy_setopt(state->curl, CURLOPT_NOSIGNAL, 1) ||
++            curl_easy_setopt(state->curl, CURLOPT_AUTOREFERER, 1L) ||
++            curl_easy_setopt(state->curl, CURLOPT_FOLLOWLOCATION, 1L) ||
++            curl_easy_setopt(state->curl, CURLOPT_NOSIGNAL, 1L) ||
+             curl_easy_setopt(state->curl, CURLOPT_ERRORBUFFER, state->errmsg) ||
+-            curl_easy_setopt(state->curl, CURLOPT_FAILONERROR, 1)) {
++            curl_easy_setopt(state->curl, CURLOPT_FAILONERROR, 1L)) {
+             goto err;
+         }
+         if (s->username) {
+@@ -803,7 +803,7 @@ static int curl_open(BlockDriverState *bs, QDict *options, int flags,
+     }
+ 
+     s->accept_range = false;
+-    if (curl_easy_setopt(state->curl, CURLOPT_NOBODY, 1) ||
++    if (curl_easy_setopt(state->curl, CURLOPT_NOBODY, 1L) ||
+         curl_easy_setopt(state->curl, CURLOPT_HEADERFUNCTION, curl_header_cb) ||
+         curl_easy_setopt(state->curl, CURLOPT_HEADERDATA, s)) {
+         pstrcpy(state->errmsg, CURL_ERROR_SIZE,
+diff --git a/contrib/elf2dmp/download.c b/contrib/elf2dmp/download.c
+index 21306b3..fa8da0f 100644
+--- a/contrib/elf2dmp/download.c
++++ b/contrib/elf2dmp/download.c
+@@ -27,8 +27,8 @@ bool download_url(const char *name, const char *url)
+     if (curl_easy_setopt(curl, CURLOPT_URL, url) != CURLE_OK
+             || curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, NULL) != CURLE_OK
+             || curl_easy_setopt(curl, CURLOPT_WRITEDATA, file) != CURLE_OK
+-            || curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1) != CURLE_OK
+-            || curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0) != CURLE_OK
++            || curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L) != CURLE_OK
++            || curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L) != CURLE_OK
+             || curl_easy_perform(curl) != CURLE_OK) {
+         unlink(name);
+         fclose(file);
+-- 
+2.47.3
+
