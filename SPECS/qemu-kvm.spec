@@ -149,7 +149,7 @@ Obsoletes: %{name}-block-ssh <= %{epoch}:%{version}                    \
 Summary: QEMU is a machine emulator and virtualizer
 Name: qemu-kvm
 Version: 9.1.0
-Release: 15%{?rcrel}.2%{?dist}%{?cc_suffix}.9
+Release: 15%{?rcrel}.3%{?dist}%{?cc_suffix}.9
 # Epoch because we pushed a qemu-1.0 package. AIUI this can't ever be dropped
 # Epoch 15 used for RHEL 8
 # Epoch 17 used for RHEL 9 (due to release versioning offset in RHEL 8.5)
@@ -562,6 +562,8 @@ Patch195: kvm-block-elf2dmp-Pass-long-typed-CURLOPT-constants-as-long.patch
 Patch196: qemu-kvm-10.1.0-CVE-2026-81627.patch
 # CVE-2026-93834
 Patch197: qemu-kvm-10.1.0-CVE-2026-93834.patch
+# CVE-2026-5763 - adapted from gitlab.com: https://gitlab.com/qemu-project/qemu/-/commit/79971302935472232a68073faddb085177e3ca54.patch (relative to the source it omits 9 changed lines)
+Patch198: qemu-kvm-9.1.0-CVE-2026-5763.patch
 
 %if %{have_clang}
 BuildRequires: clang
@@ -1628,6 +1630,9 @@ useradd -r -u 107 -g qemu -G kvm -d / -s /sbin/nologin \
 %endif
 
 %changelog
+* Tue Dec 15 2026 pmp <packager@ciq.com> - 17:9.1.0-15.3.9
+- Fix CVE-2026-5763
+
 * Wed Nov 18 2026 pmp <packager@ciq.com> - 17:9.1.0-15.2.9
 - Fix CVE-2026-81627
 - Fix CVE-2026-93834
